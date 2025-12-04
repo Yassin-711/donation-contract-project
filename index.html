@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donation Contract - GUI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .status {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .status.connected {
+            background: rgba(76, 175, 80, 0.3);
+        }
+
+        .status.error {
+            background: rgba(244, 67, 54, 0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .info-display {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-display h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .info-item {
+            margin: 8px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .campaign-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .campaign-item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .campaign-item h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Donation Contract GUI</h1>
+            <p>Simple interface for managing donation campaigns</p>
+        </div>
+
+        <div id="status" class="status">
+            Connecting to Ganache...
+        </div>
+
+        <div class="grid">
+            <!-- Create Campaign Card -->
+            <div class="card">
+                <h2>📝 Create Campaign</h2>
+                <div class="form-group">
+                    <label>Campaign Name:</label>
+                    <input type="text" id="campaignName" placeholder="e.g., Help GAZA">
+                </div>
+                <div class="form-group">
+                    <label>Goal (ETH):</label>
+                    <input type="number" id="campaignGoal" placeholder="10" step="0.1" min="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Days Until Deadline:</label>
+                    <input type="number" id="campaignDays" placeholder="1" min="1" value="1">
+                </div>
+                <button onclick="createCampaign()">Create Campaign</button>
+                <div id="createResult"></div>
+            </div>
+
+            <!-- Donate Card -->
+            <div class="card">
+                <h2>💵 Make Donation</h2>
+                <div class="form-group">
+                    <label>Campaign ID:</label>
+                    <input type="number" id="donateCampaignId" placeholder="1" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Amount (ETH):</label>
+                    <input type="number" id="donateAmount" placeholder="5" step="0.1" min="0.01">
+                </div>
+                <div class="form-group">
+                    <label>From Account:</label>
+                    <select id="donateAccount">
+                        <option value="0">Account 0 (Owner)</option>
+                        <option value="1">Account 1</option>
+                        <option value="2">Account 2</option>
+                        <option value="3">Account 3</option>
+                        <option value="4">Account 4</option>
+                        <option value="5">Account 5</option>
+                        <option value="6">Account 6</option>
+                        <option value="7">Account 7</option>
+                        <option value="8">Account 8</option>
+                        <option value="9">Account 9</option>
+                    </select>
+                </div>
+                <button onclick="makeDonation()">Donate</button>
+                <div id="donateResult"></div>
+            </div>
+
+            <!-- View Campaign Card -->
+            <div class="card">
+                <h2>👁️ View Campaign</h2>
+                <div class="form-group">
+                    <label>Campaign ID:</label>
+                    <input type="number" id="viewCampaignId" placeholder="1" min="1">
+                </div>
+                <button onclick="viewCampaign()">View Campaign Info</button>
+                <div id="viewResult"></div>
+            </div>
+
+            <!-- Withdraw Card -->
+            <div class="card">
+                <h2>💸 Withdraw Funds</h2>
+                <p style="color: #666; margin-bottom: 15px;">Owner only - Goal must be reached</p>
+                <div class="form-group">
+                    <label>Campaign ID:</label>
+                    <input type="number" id="withdrawCampaignId" placeholder="1" min="1">
+                </div>
+                <button onclick="withdrawFunds()">Withdraw</button>
+                <div id="withdrawResult"></div>
+            </div>
+
+            <!-- Claim Refund Card -->
+            <div class="card">
+                <h2>↩️ Claim Refund</h2>
+                <p style="color: #666; margin-bottom: 15px;">Only if deadline passed and goal not reached</p>
+                <div class="form-group">
+                    <label>Campaign ID:</label>
+                    <input type="number" id="refundCampaignId" placeholder="1" min="1">
+                </div>
+                <div class="form-group">
+                    <label>From Account:</label>
+                    <select id="refundAccount">
+                        <option value="0">Account 0</option>
+                        <option value="1">Account 1</option>
+                        <option value="2">Account 2</option>
+                        <option value="3">Account 3</option>
+                        <option value="4">Account 4</option>
+                        <option value="5">Account 5</option>
+                        <option value="6">Account 6</option>
+                        <option value="7">Account 7</option>
+                        <option value="8">Account 8</option>
+                        <option value="9">Account 9</option>
+                    </select>
+                </div>
+                <button onclick="claimRefund()">Claim Refund</button>
+                <div id="refundResult"></div>
+            </div>
+
+            <!-- List Campaigns Card -->
+            <div class="card">
+                <h2>📋 Active Campaigns</h2>
+                <p style="color: #666; margin-bottom: 15px;">Shows only active campaigns (ended campaigns are hidden)</p>
+                <button onclick="listAllCampaigns()">Refresh List</button>
+                <div id="campaignsList" class="campaign-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.8.0/dist/web3.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+
